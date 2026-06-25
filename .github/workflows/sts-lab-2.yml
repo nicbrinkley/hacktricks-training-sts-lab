@@ -1,0 +1,30 @@
+name: STS Lab 2
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  assume-role:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure AWS credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::276821357134:role/sts-lab-2-target
+          role-session-name: github-actions-sts-lab-2
+          aws-region: us-east-1
+
+      - name: Show AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Read STS Lab 2 flag
+        run: |
+          aws secretsmanager get-secret-value \
+            --secret-id flag_sts_lab_2 \
+            --query SecretString \
+            --output text
